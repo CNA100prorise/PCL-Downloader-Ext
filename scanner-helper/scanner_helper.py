@@ -707,6 +707,13 @@ class ScanHandler(BaseHTTPRequestHandler):
 
 
 def main(argv=None):
+    for _s in (sys.stdout, sys.stderr):
+        try:
+            _s.reconfigure(encoding="utf-8", errors="backslashreplace")
+        except Exception:
+            pass
+
+
     parser = argparse.ArgumentParser(description="PCL 多线程下载器 · 本地文件扫描助手")
     parser.add_argument("--host", default="127.0.0.1", help="监听地址（默认只监听本机 127.0.0.1）")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"监听端口（默认 {DEFAULT_PORT}）")
