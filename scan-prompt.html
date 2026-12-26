@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安全扫描提醒 · PCL 多线程下载器</title>
+<link rel="icon" type="image/png" href="icons/icon48.png">
+<style>
+  body { margin: 0; background: #f4f6fb; color: #222; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; }
+  .prompt-wrap { padding: 14px; }
+  .prompt-card { background: #fff; border: 1px solid #dfe5f2; border-radius: 10px; padding: 16px 18px; box-shadow: 0 4px 18px rgba(30,50,90,.08); }
+  .prompt-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .prompt-head img { width: 32px; height: 32px; }
+  .prompt-title { font-size: 16px; font-weight: 700; margin: 0; }
+  .prompt-file { font-weight: 600; word-break: break-all; margin: 8px 0 4px; }
+  .prompt-verdict { font-weight: 600; font-size: 13px; margin: 0 0 8px; }
+  .prompt-verdict[data-verdict="malicious"] { color: #ce2111; }
+  .prompt-verdict[data-verdict="suspicious"] { color: #a06600; }
+  .prompt-desc { font-size: 13px; line-height: 1.6; color: #555; margin: 0 0 10px; }
+  .prompt-threats { margin: 0 0 12px; padding: 0; list-style: none; max-height: 150px; overflow: auto; }
+  .prompt-threats li { margin-top: 6px; padding: 6px 8px; border-left: 3px solid #d99a00; border-radius: 3px; background: #fff6dd; color: #7a5200; font-size: 12px; line-height: 1.5; word-break: break-word; }
+  .prompt-threats li[data-severity="malicious"] { border-left-color: #ce2111; background: #ffebe6; color: #9c1a0d; }
+  .prompt-threats strong { display: block; }
+  .prompt-threats span { color: #666; }
+  .prompt-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .prompt-btn { border: 1px solid #cfd8ec; background: #f8faff; color: #234; border-radius: 6px; padding: 8px 14px; cursor: pointer; font-size: 13px; }
+  .prompt-btn.primary { background: #2078da; border-color: #2078da; color: #fff; font-weight: 600; }
+  .prompt-btn:disabled { opacity: .55; cursor: default; }
+  .prompt-status { min-height: 18px; font-size: 12px; color: #c0392b; margin-top: 10px; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #222; color: #eee; }
+    .prompt-card { background: #2e2e2e; border-color: #444; }
+    .prompt-desc { color: #bbb; }
+    .prompt-btn { background: #3a3a3a; color: #eee; border-color: #555; }
+    .prompt-btn.primary { background: #2a80e3; border-color: #2a80e3; color: #fff; }
+    .prompt-threats li { background: #3d3216; color: #f1c96a; }
+    .prompt-threats li[data-severity="malicious"] { background: #4a1a16; color: #ff9d91; }
+    .prompt-threats span { color: #bbb; }
+  }
+</style>
+</head>
+<body>
+<main class="prompt-wrap">
+  <section class="prompt-card">
+    <div class="prompt-head">
+      <img src="icons/icon48.png" alt="">
+      <h1 class="prompt-title" id="prompt-title">安全扫描提醒</h1>
+    </div>
+    <div class="prompt-file" id="file-name">正在读取扫描结果…</div>
+    <p class="prompt-verdict" id="verdict-text"></p>
+    <p class="prompt-desc">这个文件还没有写入「下载」文件夹。继续保存后，它会出现在浏览器下载目录里；选择「阻止并删除」则会丢弃临时文件，原下载（如有）也会被取消。</p>
+    <ul class="prompt-threats" id="threat-list" hidden></ul>
+    <div class="prompt-actions">
+      <button type="button" class="prompt-btn" id="save-btn">仍要保存</button>
+      <button type="button" class="prompt-btn primary" id="block-btn">阻止并删除</button>
+    </div>
+    <div class="prompt-status" id="status-msg" role="status"></div>
+  </section>
+</main>
+<script type="module" src="scan-prompt.js"></script>
+</body>
+</html>

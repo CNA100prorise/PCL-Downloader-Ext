@@ -1,0 +1,51 @@
+<!--
+感谢你的贡献！提交前请先阅读：
+- 开发与测试说明：https://github.com/CNA100prorise/PCL-Downloader-Ext/blob/dev/README.md
+- 贡献指南：https://github.com/CNA100prorise/PCL-Downloader-Ext/blob/dev/CONTRIBUTING.md
+- AI 使用规范：https://github.com/CNA100prorise/PCL-Downloader-Ext/blob/dev/AGENTS.md
+
+Thank you for your contribution! Before submitting, please read:
+- Development & Testing: https://github.com/CNA100prorise/PCL-Downloader-Ext/blob/dev/README.md
+- Contributing Guide: https://github.com/CNA100prorise/PCL-Downloader-Ext/blob/dev/CONTRIBUTING.md
+- AI Usage Policy: https://github.com/CNA100prorise/PCL-Downloader-Ext/blob/dev/AGENTS.md
+
+请将目标分支设为 dev。
+Please target the dev branch.
+-->
+
+### 变更说明 / Summary
+
+<!-- 请说明本次修改的动机、主要实现方式和影响范围，并使用你自己的语言撰写。 / Explain the motivation, implementation approach, and impact in your own words. -->
+
+### 关联 Issue / Related Issue
+
+<!-- 例如 / e.g. Closes #1234 -->
+
+### 验证方式 / Verification
+
+<!-- 说明你如何构建、运行和测试本次修改，以及覆盖了哪些场景（如 `npm test`、真实 Edge 的 e2e 脚本）。 / Describe how you built, ran, and tested the change, and what scenarios were covered. -->
+
+### AI 使用情况 / Generative Artificial Intelligence Usage
+
+<!--
+本节为必填。未使用 AI 时填写“未使用”。
+This section is required. Enter "Not used" if generative artificial intelligence was not used.
+
+使用生成式 AI 时，必须在 PR 标题末尾添加模型标识，例如 [DeepSeek-V4.1-flash]。
+When generative artificial intelligence is used, append a model identifier to the PR title, e.g. [DeepSeek-V4.1-flash].
+-->
+
+- 使用情况 / Usage：未使用 / 辅助性使用 / 实质性使用（Not used / Auxiliary / Substantial）
+- 使用工具及模型 / Tools and models：
+- 使用目的 / Purpose：
+- 涉及范围 / Scope：
+- 人工审查与验证 / Human review and verification：
+
+### 提交前检查 / Checklist
+
+- [ ] 我已阅读并遵守 [贡献指南](https://github.com/CNA100prorise/PCL-Downloader-Ext/blob/dev/CONTRIBUTING.md) 和 [AI 使用规范](https://github.com/CNA100prorise/PCL-Downloader-Ext/blob/dev/AGENTS.md)。/ I have read and followed the Contributing Guide and the AI Usage Policy.
+- [ ] 我能解释本次修改的全部内容，包括关键逻辑、异常处理和已知限制。/ I can explain all changes, including key logic, error handling, and known limitations.
+- [ ] 我确认未伪造日志、测试结果、基准数据或其他证据。/ I confirm that no logs, test results, benchmarks, or other evidence have been fabricated.
+- [ ] 本次提交不包含与修改无关的文件变更，也未提交临时文件、构建产物、`key.pem` 或个人凭据。/ The PR contains no unrelated changes, temporary files, build artifacts, `key.pem`, or personal credentials.
+- [ ] 所有提交均符合提交信息规范（`<type>(scope): <subject>`）。/ All commits follow the commit message convention.
+- [ ] 我确认 PR 描述由本人撰写并核实，未直接提交未经核实的 AI 生成内容。/ I confirm that I wrote and verified this PR description myself and have not submitted unverified AI-generated content.

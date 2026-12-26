@@ -1,0 +1,59 @@
+name: Build (CI)
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [ dev ]
+    paths-ignore: &ignored
+      - '**/*.md'
+      - '**/LICENSE'
+      - '**/NOTICE'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+  pull_request:
+    paths-ignore: *ignored
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest ]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python scan helper dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r scanner-helper/requirements.txt
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Run unit and integration tests
+        run: npm test
+
+      - name: Rebuild Magika bundle
+        run: npm run build:magika
+
+      - name: Verify release packaging
+        run: python tools/package-release.py --version 0.0.0-ci --out dist-ci

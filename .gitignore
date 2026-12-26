@@ -1,0 +1,35 @@
+# ---------------------------------------------------------------------------
+# Dependencies / build output
+# ---------------------------------------------------------------------------
+node_modules/
+dist/
+*.zip
+*.crx
+
+# Private key used to keep the extension ID stable (never publish)
+key.pem
+*.pem
+
+# Local Python scan helper environment & generated files
+scanner-helper/.venv/
+scanner-helper/helper.log
+scanner-helper/com.pcl.scan_helper.json
+__pycache__/
+*.py[cod]
+
+# Test / E2E artifacts
+.e2e-downloads/
+.e2e-*/
+test-results/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>PCL 多线程下载器</title>
+  <link rel="icon" type="image/png" href="icons/icon48.png">
+  <link rel="stylesheet" href="downloader.css">
+</head>
+<body>
+  <div class="pcl-app">
+    <header class="pcl-titlebar">
+      <div class="pcl-brand" aria-label="Plain Craft Launcher Community Edition">
+        <svg class="pcl-logo" viewBox="26 2.5 58.5 26.5" preserveAspectRatio="none" role="img" aria-label="PCL">
+          <path d="M26,29 v-25 h6 a7,7 180 0 1 0,14 h-6 M62.5,6.5 a10,11.5 180 1 0 0,18 M71,2.5 v24.5 h13.5"
+                fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="ce-logo" aria-hidden="true">CE</span>
+      </div>
+      <span class="pcl-titlebar-spacer"></span>
+
+      <div class="pcl-tabs" role="tablist" aria-label="下载器页面">
+        <button id="tab-download" class="pcl-tab" type="button" role="tab"
+                aria-selected="true" aria-controls="panel-download" data-tab="download" tabindex="0">下载</button>
+        <button id="tab-progress" class="pcl-tab" type="button" role="tab"
+                aria-selected="false" aria-controls="panel-progress" data-tab="progress" tabindex="-1">进度</button>
+        <button id="tab-logs" class="pcl-tab" type="button" role="tab"
+                aria-selected="false" aria-controls="panel-logs" data-tab="logs" tabindex="-1">日志</button>
+        <button id="tab-security" class="pcl-tab" type="button" role="tab"
+                aria-selected="false" aria-controls="panel-security" data-tab="security" tabindex="-1">安全</button>
+      </div>
+
+      <span class="pcl-titlebar-spacer"></span>
+      <a class="pcl-title-button" target="_blank" rel="noreferrer"
+         href="https://github.com/PCL-Community/PCL-CE/blob/dev/PCL.Launcher.Core/Network/Downloader/AdaptiveRangeDownloader.cs"
+         title="查看算法源码（PCL CE）" aria-label="查看算法源码（PCL CE）">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+          <path d="M12 17h.01"></path>
+        </svg>
+      </a>
+    </header>
+
+    <main class="pcl-content">
+      <div id="handoff-notice" class="handoff-notice" role="status" hidden></div>
+
+      <!-- 子页面一：下载 -->
+      <section id="panel-download" class="tab-panel" role="tabpanel" aria-labelledby="tab-download" tabindex="0">
+        <div class="pcl-card download-card">
+          <div class="block-head">
+            <h1 class="block-title" id="download-title">新建下载</h1>
+            <span class="block-sub">Range · 8 MiB/段 · 最多 64 连接</span>
+          </div>
+
+          <form id="download-form" novalidate autocomplete="off">
+            <div class="field">
+              <label for="url">下载地址</label>
+              <input id="url" class="my-textbox" name="url" type="url" inputmode="url" spellcheck="false"
+                     autocomplete="off" placeholder="https://example.com/file.zip" required>
+            </div>
+
+            <div class="field">
+              <label for="filename">文件名 <span class="field-optional">可选</span></label>
+              <input id="filename" class="my-textbox" name="filename" type="text" spellcheck="false"
+                     autocomplete="off" placeholder="留空则根据网址自动填写">
+            </div>
+
+            <div class="field threads-field">
+              <div class="threads-head">
+                <label for="threads">并发连接数</label>
+                <span class="threads-readout"><output id="threads-value" for="threads">8</output><span class="threads-unit">线程</span></span>
+              </div>
+              <input id="threads" class="my-slider" name="threads" type="range" min="1" max="64" step="1" value="8"
+                     aria-label="并发连接数（1 到 64）" aria-valuetext="8 个线程">
+              <div class="slider-ends" aria-hidden="true"><span>1</span><span>64</span></div>
+            </div>
+
+            <div class="actions">
+              <button id="start-btn" class="my-button highlight" type="submit">开始下载</button>
+              <button id="cancel-btn" class="my-button" type="button" disabled>取消</button>
+            </div>
+
+            <p id="form-hint" class="hint">分段写入浏览器私有存储后自动交给浏览器“下载”保存，关闭弹窗不影响。请预留约两倍文件大小的磁盘空间，完成后临时文件会自动清理。</p>
+
+            <fieldset id="slow-mode-options" class="slow-mode-options" aria-describedby="slow-mode-hint">
+              <legend>浏览器自带下载速度过慢时</legend>
+              <label class="slow-mode-option">
+                <input type="radio" name="slow-mode" value="ask" checked>
+                <span>每次询问我</span>
+              </label>
+              <label class="slow-mode-option">
+                <input type="radio" name="slow-mode" value="never">
+                <span>永不提醒</span>
+              </label>
+              <label class="slow-mode-option">
+                <input type="radio" name="slow-mode" value="auto">
+                <span>自动取消 Edge 下载，交给 PCL 下载（8 线程）</span>
+              </label>
+              <p id="slow-mode-hint" class="slow-mode-hint">只在浏览器下载持续低于 128 KiB/s 时触发（前 10 秒预热，约 10–12 秒判断）。询问会弹出小窗口；PCL 文件保存成功后才会取消原下载。</p>
+            </fieldset>
+          </form>
+        </div>
+      </section>
+
+      <!-- 子页面二：进度 -->
+      <section id="panel-progress" class="tab-panel" role="tabpanel" aria-labelledby="tab-progress" tabindex="0" hidden>
+        <div class="pcl-card progress-card">
+          <div class="panel-head">
+            <h2 class="block-title" id="progress-title">下载进度</h2>
+            <span id="phase-badge" class="badge idle">等待开始</span>
+            <span class="summary-spacer"></span>
+            <span id="percent" class="percent">0%</span>
+          </div>
+
+          <div id="progress-track" class="progress-track" role="progressbar" aria-label="下载进度"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+
+          <div class="stats">
+            <div class="stat"><span class="stat-label">进度</span><strong id="stat-progress">0 B / 未知</strong></div>
+            <div class="stat"><span class="stat-label">速度</span><strong id="stat-speed">0 B/s</strong></div>
+            <div class="stat"><span class="stat-label">连接</span><strong id="stat-active">0</strong></div>
+            <div class="stat"><span class="stat-label">分段</span><strong id="stat-segments">—</strong></div>
+          </div>
+
+          <div id="security-box" class="security-box" hidden>
+            <div class="security-head">
+              <span class="security-title">安全扫描</span>
+              <span id="security-badge" class="badge idle">未扫描</span>
+            </div>
+            <p id="security-summary" class="security-summary"></p>
+            <ul id="security-threats" class="security-threats" hidden></ul>
+            <p id="security-notes" class="security-notes" hidden></p>
+          </div>
+
+          <div id="result" class="result" role="status" hidden></div>
+        </div>
+      </section>
+
+      <!-- 子页面三：日志 -->
+      <section id="panel-logs" class="tab-panel" role="tabpanel" aria-labelledby="tab-logs" tabindex="0" hidden>
+        <div class="pcl-card log-card">
+          <div class="panel-head">
+            <h2 class="block-title" id="log-title">运行日志</h2>
+            <span class="pcl-section-note panel-note">最多保留 200 行</span>
+          </div>
+          <pre id="log" class="log"></pre>
+        </div>
+      </section>
+
+      <!-- 子页面四：安全 -->
+      <section id="panel-security" class="tab-panel" role="tabpanel" aria-labelledby="tab-security" tabindex="0" hidden>
+        <div id="security-main-view" class="pcl-card security-card">
+          <div class="block-head">
+            <h2 class="block-title" id="security-title">安全</h2>
+            <span class="block-sub">下载安全扫描 · 本地扫描助手</span>
+          </div>
+
+          <fieldset id="security-options" class="security-options" aria-describedby="security-hint">
+            <legend>下载安全扫描</legend>
+            <label class="slow-mode-option">
+              <input type="radio" name="security-mode" value="auto">
+              <span>自动帮我处理（危险或可疑文件自动拦截，临时文件直接删除）</span>
+            </label>
+            <label class="slow-mode-option">
+              <input type="radio" name="security-mode" value="ask" checked>
+              <span>提醒我（发现危险或可疑时弹窗询问是否仍要保存）</span>
+            </label>
+            <label class="slow-mode-option">
+              <input type="radio" name="security-mode" value="off">
+              <span>不处理（不扫描，下载完成直接保存）</span>
+            </label>
+            <p id="security-hint" class="slow-mode-hint">文件保存前扫描：内置 Magika 识别真实类型 + 文件名伪装检查；本地扫描助手负责 YARA-X、PE、快捷方式与 Office 宏检查。</p>
+          </fieldset>
+
+          <div class="helper-panel">
+            <div class="helper-row">
+              <button id="start-helper-btn" class="my-button highlight" type="button">启动本地助手</button>
+              <span id="helper-status" class="helper-status" data-state="checking">本地助手：检测中…</span>
+            </div>
+            <p id="helper-action-msg" class="helper-action-msg" role="status" hidden></p>
+            <p class="helper-note">点「启动本地助手」会在本机后台启动便携助手（免安装 Python）。若提示未注册启动器，请运行包内「复制到本机并打开Edge.cmd」，或手动双击 scanner-helper\start-helper.cmd。不启动助手也能用内置 Magika 识别。</p>
+          </div>
+
+          <button id="open-security-advanced" class="adv-entry" type="button">
+            <span>
+              <strong>高级</strong>
+              <small>自定义判定规则 · 360 云查 V2 · 自定义安全服务</small>
+            </span>
+            <span class="adv-entry-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+
+        <div id="security-advanced-view" class="pcl-card security-card" hidden>
+          <div class="adv-head">
+            <button id="close-security-advanced" class="adv-back" type="button">← 返回安全</button>
+            <h2 class="block-title adv-title">高级设置</h2>
+          </div>
+          <p class="adv-intro">自由设置各引擎的判定方式，保存后在下一次新建下载任务时生效。Secret 仅保存在本机 chrome.storage.local，不会写入日志。</p>
+
+          <div class="adv-section">
+            <h3>内置引擎与失败策略</h3>
+            <label class="adv-check"><input id="adv-magika-enabled" type="checkbox"> 启用内置 Magika 类型识别</label>
+            <div class="adv-grid">
+              <div class="adv-field">
+                <label for="adv-magika-threshold">Magika 置信度阈值（%）</label>
+                <input id="adv-magika-threshold" type="number" min="0" max="100" step="1" value="50">
+              </div>
+              <div class="adv-field">
+                <label for="adv-magika-severity">类型不符时判为</label>
+                <select id="adv-magika-severity">
+                  <option value="suspicious">可疑</option>
+                  <option value="malicious">危险</option>
+                </select>
+              </div>
+            </div>
+            <label class="adv-check"><input id="adv-filename-enabled" type="checkbox"> 启用文件名伪装检查（双重扩展名/方向控制字符/尾随空白）</label>
+            <div class="adv-grid">
+              <div class="adv-field">
+                <label for="adv-filename-severity">文件名伪装判为</label>
+                <select id="adv-filename-severity">
+                  <option value="suspicious">可疑</option>
+                  <option value="malicious">危险</option>
+                </select>
+              </div>
+              <div class="adv-field">
+                <label for="adv-unknown-action">扫描未完成时</label>
+                <select id="adv-unknown-action">
+                  <option value="save">放行并提示</option>
+                  <option value="suspicious">判为可疑</option>
+                  <option value="malicious">判为危险</option>
+                </select>
+              </div>
+            </div>
+            <label class="adv-check"><input id="adv-helper-enabled" type="checkbox"> 启用本地扫描助手</label>
+            <div class="adv-grid">
+              <div class="adv-field full">
+                <label for="adv-helper-endpoint">本地助手地址</label>
+                <input id="adv-helper-endpoint" type="text" spellcheck="false" placeholder="http://127.0.0.1:47821/scan">
+              </div>
+              <div class="adv-field">
+                <label for="adv-helper-timeout">助手超时（秒）</label>
+                <input id="adv-helper-timeout" type="number" min="3" max="180" step="1" value="45">
+              </div>
+              <div class="adv-field">
+                <label for="adv-helper-fail">助手不可用时</label>
+                <select id="adv-helper-fail">
+                  <option value="ignore">仅提示并继续</option>
+                  <option value="suspicious">判为可疑</option>
+                  <option value="malicious">判为危险</option>
+                </select>
+              </div>
+              <div class="adv-field full">
+                <label for="adv-external-fail">360 / 自定义服务失败时</label>
+                <select id="adv-external-fail">
+                  <option value="ignore">仅记录并继续</option>
+                  <option value="suspicious">判为可疑</option>
+                  <option value="malicious">判为危险</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="adv-section">
+            <h3>360 云查 V2（兼容 360 云查杀）</h3>
+            <label class="adv-check"><input id="adv-360-enabled" type="checkbox"> 启用 360 文件安全信息云查 V2</label>
+            <div class="adv-grid">
+              <div class="adv-field">
+                <label for="adv-360-appid">APPID（X-360-Key）</label>
+                <input id="adv-360-appid" type="text" spellcheck="false" autocomplete="off" placeholder="360 云查 APPID">
+              </div>
+              <div class="adv-field">
+                <label for="adv-360-secret">Secret（salt）</label>
+                <input id="adv-360-secret" type="password" spellcheck="false" autocomplete="off" placeholder="360 云查 Secret">
+              </div>
+              <div class="adv-field full">
+                <label for="adv-360-endpoint">查询地址</label>
+                <input id="adv-360-endpoint" type="text" spellcheck="false">
+              </div>
+              <div class="adv-field">
+                <label for="adv-360-mal-level">危险阈值（level ≥）</label>
+                <input id="adv-360-mal-level" type="number" min="0" max="100" step="1" value="70">
+              </div>
+              <div class="adv-field">
+                <label for="adv-360-sus-level">可疑阈值（level ≥）</label>
+                <input id="adv-360-sus-level" type="number" min="0" max="100" step="1" value="50">
+              </div>
+              <div class="adv-field">
+                <label for="adv-360-timeout">超时（秒）</label>
+                <input id="adv-360-timeout" type="number" min="1" max="120" step="1" value="15">
+              </div>
+            </div>
+            <p class="adv-hint">按官方 V2 接口计算整文件 MD5 + SHA1 并以 X-360-Key/Nonce/Timestamp/Signature 签名请求；level 10 纯白 / 20 白 / 30 灰白 / 40 灰色 / 50 低疑似 / 60 高疑似 / 70 确认黑。高于等于危险阈值判危险，高于等于可疑阈值判可疑，其余视为干净。</p>
+          </div>
+
+          <div class="adv-section">
+            <h3>自定义安全服务（自己提供的判断方式）</h3>
+            <label class="adv-check"><input id="adv-custom-enabled" type="checkbox"> 启用自定义安全服务</label>
+            <div class="adv-grid">
+              <div class="adv-field">
+                <label for="adv-custom-label">服务名称</label>
+                <input id="adv-custom-label" type="text" placeholder="自定义安全服务">
+              </div>
+              <div class="adv-field">
+                <label for="adv-custom-timeout">超时（秒）</label>
+                <input id="adv-custom-timeout" type="number" min="1" max="120" step="1" value="15">
+              </div>
+              <div class="adv-field full">
+                <label for="adv-custom-endpoint">服务地址（POST 原始文件字节）</label>
+                <input id="adv-custom-endpoint" type="text" spellcheck="false" placeholder="https://your-service.example/scan">
+              </div>
+              <div class="adv-field full">
+                <label for="adv-custom-path">判定字段路径（JSON 路径）</label>
+                <input id="adv-custom-path" type="text" spellcheck="false" placeholder="verdict 或 result.risk 或 data.items[0].level">
+              </div>
+              <div class="adv-field full">
+                <label for="adv-custom-malicious">危险值 / 条件（逗号分隔）</label>
+                <input id="adv-custom-malicious" type="text" spellcheck="false" placeholder="malicious,danger,>=70">
+              </div>
+              <div class="adv-field full">
+                <label for="adv-custom-suspicious">可疑值 / 条件（逗号分隔）</label>
+                <input id="adv-custom-suspicious" type="text" spellcheck="false" placeholder="suspicious,warn,>=50">
+              </div>
+              <div class="adv-field">
+                <label for="adv-custom-unmatched">未命中任何条件时</label>
+                <select id="adv-custom-unmatched">
+                  <option value="clean">视为干净</option>
+                  <option value="suspicious">判为可疑</option>
+                  <option value="malicious">判为危险</option>
+                </select>
+              </div>
+            </div>
+            <p class="adv-hint">服务返回 JSON；按路径取值后与条件列表比较（支持字符串、<code>&gt;=70</code>、<code>&lt;50</code>、<code>contains:关键词</code>、<code>*</code>）。扩展以 application/octet-stream POST 文件（&gt;64 MiB 采样头 48 + 尾 16 MiB，带 X-Filename / X-Partial / X-Original-Size 请求头），响应里的 message/reason 会写入命中详情。</p>
+          </div>
+
+          <div class="adv-actions">
+            <button id="save-advanced-btn" class="my-button highlight" type="button">保存高级设置</button>
+            <button id="reset-advanced-btn" class="my-button" type="button">恢复默认</button>
+          </div>
+          <p id="advanced-status" class="helper-action-msg" role="status" hidden></p>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <p>核心逻辑移植自 <a target="_blank" rel="noreferrer"
+           href="https://github.com/PCL-Community/PCL-CE/blob/dev/PCL.Launcher.Core/Network/Downloader/AdaptiveRangeDownloader.cs">PCL CE · AdaptiveRangeDownloader.cs</a>（Apache-2.0）</p>
+        <span class="footer-meta"><span id="app-version">1.6.0</span></span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module" src="downloader.js"></script>
+</body>
+</html>

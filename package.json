@@ -1,0 +1,27 @@
+{
+  "name": "pcl-downloader-ext",
+  "version": "1.6.0",
+  "private": true,
+  "type": "module",
+  "description": "PCL CE AdaptiveRangeDownloader 的浏览器扩展移植（Edge / Chromium MV3），新增 Magika + 本地扫描助手的下载安全扫描",
+  "scripts": {
+    "test": "node tests/run-tests.mjs && node tests/slow-download-tests.mjs && node tests/download-job-service-tests.mjs && node tests/background-client-tests.mjs && node tests/security-scan-tests.mjs && node tests/security-job-tests.mjs && node tests/security-helper-tests.mjs",
+    "test:slow": "node tests/slow-download-tests.mjs",
+    "test:job": "node tests/download-job-service-tests.mjs",
+    "test:client": "node tests/background-client-tests.mjs",
+    "e2e": "node tools/e2e-browser.mjs 9333",
+    "e2e:slow": "node tools/e2e-slow-prompt.mjs 9333",
+    "e2e:auto": "node tools/e2e-slow-auto.mjs 9333",
+    "e2e:realworld": "node tools/e2e-slow-realworld.mjs 9345",
+    "screenshot": "node tools/capture-screenshot.mjs 9333 docs/screenshot.png",
+    "test:security": "node tests/security-scan-tests.mjs && node tests/security-job-tests.mjs && node tests/security-helper-tests.mjs",
+    "e2e:security": "node tools/e2e-security.mjs 9460",
+    "build:magika": "esbuild lib/magika-browser.js --bundle --format=esm --minify --target=es2022 --outfile=lib/vendor/magika.bundle.js",
+    "e2e:security:advanced": "node tools/e2e-security-advanced.mjs 9480",
+    "package:release": "python tools/package-release.py --out dist"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "magika": "^1.0.0"
+  }
+}

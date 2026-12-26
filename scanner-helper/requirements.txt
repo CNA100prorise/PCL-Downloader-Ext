@@ -1,0 +1,6 @@
+# PCL 多线程下载器 · 本地扫描助手依赖（标准版，不含 ClamAV）
+# 安装：python -m venv .venv && .venv\Scripts\python -m pip install -r requirements.txt
+yara-x==1.25.0
+pefile==2024.8.26
+LnkParse3==1.7.0
+oletools==0.60.2

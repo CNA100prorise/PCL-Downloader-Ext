@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>慢速下载询问 · PCL 多线程下载器</title>
+  <link rel="icon" type="image/png" href="icons/icon48.png">
+  <link rel="stylesheet" href="downloader.css">
+  <style>
+    body { margin: 0; background: #f4f6fb; color: #222; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; }
+    .prompt-wrap { padding: 14px; }
+    .prompt-card { background: #fff; border: 1px solid #dfe5f2; border-radius: 10px; padding: 16px 18px; box-shadow: 0 4px 18px rgba(30,50,90,.08); }
+    .prompt-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .prompt-head img { width: 32px; height: 32px; }
+    .prompt-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .prompt-file { font-weight: 600; word-break: break-all; margin: 8px 0 4px; }
+    .prompt-speed { color: #c46b12; font-weight: 600; font-size: 14px; margin: 0 0 8px; }
+    .prompt-desc { font-size: 13px; line-height: 1.6; color: #555; margin: 0 0 14px; }
+    .prompt-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .prompt-btn { border: 1px solid #cfd8ec; background: #f8faff; color: #234; border-radius: 6px; padding: 8px 14px; cursor: pointer; font-size: 13px; }
+    .prompt-btn.primary { background: #2895f0; border-color: #2895f0; color: #fff; font-weight: 600; }
+    .prompt-btn:disabled { opacity: .55; cursor: default; }
+    .prompt-status { min-height: 18px; font-size: 12px; color: #c0392b; margin-top: 10px; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #222; color: #eee; }
+      .prompt-card { background: #2e2e2e; border-color: #444; }
+      .prompt-desc { color: #bbb; }
+      .prompt-btn { background: #3a3a3a; color: #eee; border-color: #555; }
+      .prompt-btn.primary { background: #2895f0; border-color: #2895f0; color: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <main class="prompt-wrap" id="prompt-root">
+    <section class="prompt-card">
+      <div class="prompt-head">
+        <img src="icons/icon48.png" alt="">
+        <h1 class="prompt-title">检测到下载速度过慢</h1>
+      </div>
+      <div class="prompt-file" id="file-name">正在读取下载信息…</div>
+      <p class="prompt-speed" id="file-speed"></p>
+      <p class="prompt-desc">要改用 PCL 多线程下载器下载吗？PCL 文件保存成功后才会取消当前浏览器下载；如果 PCL 正忙或启动失败，原下载会继续保留。</p>
+      <div class="prompt-actions">
+        <button type="button" class="prompt-btn" id="keep-btn">继续使用浏览器下载</button>
+        <button type="button" class="prompt-btn primary" id="use-pcl-btn">改用 PCL 多线程下载</button>
+      </div>
+      <div class="prompt-status" id="status-msg" role="status"></div>
+    </section>
+  </main>
+  <script type="module" src="prompt.js"></script>
+</body>
+</html>

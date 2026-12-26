@@ -1,0 +1,29 @@
+PCL Downloader Ext
+Copyright 2026 CNA100prorise
+
+This product is an independent third-party browser extension and is not
+affiliated with, endorsed by, or an official release of Plain Craft Launcher
+(PCL) or the PCL Community.
+
+Third-party notices
+-------------------
+
+PCL Community Edition (PCL-CE)
+  https://github.com/PCL-Community/PCL-CE
+  The multi-thread segmented download strategy is inspired by / ported from
+  PCL CE's AdaptiveRangeDownloader. PCL CE's PCL.Launcher.Core component is
+  distributed under the "PCL Distribution Limited License" and the
+  "PCL Repository Fair Use Guide"; see docs/PCL-LICENCE.md for the full text.
+  Other directories of PCL CE are licensed under the Apache License 2.0.
+
+Magika
+  https://github.com/google/magika
+  Copyright Google LLC
+  Licensed under the Apache License, Version 2.0.
+  The bundled ONNX/TensorFlow.js model is from the Magika standard_v3_3
+  model release (Apache-2.0).
+
+Local scan helper (optional, scanner-helper/)
+  Uses YARA-X, pefile, LnkParse3 and oletools. Each dependency is distributed
+  under its own license; see scanner-helper/requirements.txt and the upstream
+  projects for details. This project does not bundle ClamAV.

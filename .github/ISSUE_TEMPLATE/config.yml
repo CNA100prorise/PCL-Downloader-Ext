@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "使用说明 / Documentation"
+    url: "https://github.com/CNA100prorise/PCL-Downloader-Ext#readme"
+    about: "安装、使用、安全扫描与排查说明请先阅读 README 与 docs/guide.md。 / Please read README and docs/guide.md before opening an issue."
+  - name: "详细指南 / Full Guide"
+    url: "https://github.com/CNA100prorise/PCL-Downloader-Ext/blob/dev/docs/guide.md"
+    about: "完整阈值、扫描流程、安全高级设置与开发说明。 / Full thresholds, scan pipeline, advanced security settings, and development notes."

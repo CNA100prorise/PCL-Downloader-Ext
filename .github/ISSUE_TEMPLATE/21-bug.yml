@@ -1,0 +1,120 @@
+name: "综合 Bug 反馈 / General Bug Report"
+description: "遇到了与扩展功能相关的 Bug / Report a bug related to extension features"
+type: "Bug"
+body:
+  - type: checkboxes
+    id: "yml-1"
+    attributes:
+      label: "检查项 / Checklist"
+      description: "请逐个检查下列项目，并勾选确认 / Please review each item below and check the boxes to confirm."
+      options:
+        - label: "我已在 [Issues 页面](https://github.com/CNA100prorise/PCL-Downloader-Ext/issues?q=is%3Aissue+) 中搜索，确认了这一 Bug 未被提交过 / I have searched the [Issues page](https://github.com/CNA100prorise/PCL-Downloader-Ext/issues?q=is%3Aissue+) and confirmed that this bug has not been reported yet."
+          required: true
+        - label: "我确认只是全部选中而没有[仔细确认](https://github.com/CNA100prorise/PCL-Downloader-Ext/issues?q=is%3Aissue+)就直接提交了这个 Issue，并且同意这个 Issue 可以直接被关闭 / I confirm that I checked all boxes without carefully reading them, and agree that this issue may be closed directly."
+          required: false
+        - label: "我确认正在使用最新版本的扩展（若不是，请先在 `edge://extensions` 重新加载并确认版本号；旧版问题可能已被修复）/ I confirm that I am using the latest version of the extension. If not, I will reload it in `edge://extensions` and check the version number first."
+          required: true
+        - label: "我确认会详细描述我所遇到的问题，并附上日志和截图，而不是随便填点东西敷衍了事 / I will describe the problem in detail, attach logs and screenshots, and avoid submitting vague or incomplete information."
+          required: true
+        - label: "我确认已亲自复现并核实所报告的问题；如未能复现，我已在描述中明确说明未确认的部分。Issue 中的描述、日志和截图均为真实内容，未直接提交 AI 生成的未经核实内容 / I confirm that I have personally reproduced and verified the reported problem. If I could not reproduce it, I have clearly stated which parts remain unconfirmed in the description. The description, logs, and screenshots are genuine, and I have not submitted unverified AI-generated content."
+          required: true
+  - type: dropdown
+    id: "yml-ai-usage"
+    attributes:
+      label: "AI 使用情况 / AI Usage"
+      description: "请说明撰写本 Issue 时是否使用了生成式 AI。使用 AI 本身不构成违规，但必须如实披露并自行核实全部内容。详见 [AI 使用规范](https://github.com/CNA100prorise/PCL-Downloader-Ext/blob/dev/AGENTS.md)。 / State whether generative AI was used when writing this issue. Using AI is not a violation, but it must be disclosed and all content must be verified by you. See the AI Usage Policy."
+      options:
+        - "未使用 / Not used"
+        - "仅用于翻译或语言润色 / Translation or language editing only"
+        - "用于分析、整理或撰写，并已自行核实 / Used for analysis, drafting, or organization, verified by me"
+    validations:
+      required: true
+  - type: textarea
+    id: "yml-ai-details"
+    attributes:
+      label: "AI 工具与核实说明 / AI Tools and Verification"
+      description: "如使用了 AI，请说明工具、模型及用途；未使用时填写“无”。 / If AI was used, list the tools, models, and purpose; enter \"None\" if not used."
+      placeholder: |
+        工具与模型 / Tools and models：
+        用途 / Purpose：
+        核实方式 / Verification：
+    validations:
+      required: true
+  - type: input
+    id: "yml-extension-version"
+    attributes:
+      label: "扩展版本 / Extension Version"
+      description: "请提供出现问题的扩展版本（`edge://extensions` 卡片上的版本号）。 / Please provide the extension version where the issue occurs."
+      placeholder: "例如：1.6.0 / e.g. 1.6.0"
+    validations:
+      required: true
+  - type: input
+    id: "yml-browser-version"
+    attributes:
+      label: "浏览器版本 / Browser Version"
+      description: "请提供浏览器名称与版本（Edge / Chrome 等）。 / Please provide the browser name and version."
+      placeholder: "例如：Edge 159.0.3540.64 / e.g. Edge 159.0.3540.64"
+    validations:
+      required: true
+  - type: input
+    id: "yml-os-version"
+    attributes:
+      label: "操作系统版本 / OS Version"
+      description: "请提供系统的版本信息。 / Please provide the version information of your operating system."
+      placeholder: "例如：Windows 11 26H2 26300.1145 / macOS 27.2.1 / Ubuntu 26.04.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: "yml-helper-state"
+    attributes:
+      label: "本地扫描助手状态 / Local Helper State"
+      description: "问题发生时，本地扫描助手（scanner-helper）是否在运行？ / Was the local scan helper running when the issue occurred?"
+      options:
+        - "未安装 / 未启动 / Not installed or not running"
+        - "已启动（弹窗显示「本地助手：在线」）/ Running and shown online"
+        - "已启动但显示未连接 / Running but shown offline"
+        - "不确定 / Not sure"
+    validations:
+      required: true
+  - type: textarea
+    id: "yml-2"
+    attributes:
+      label: "描述 / Description"
+      description: "详细描述该 Bug 的具体表现。 / Describe the specific behavior of the bug in detail."
+    validations:
+      required: true
+  - type: textarea
+    id: "yml-3"
+    attributes:
+      label: "复现步骤 / Steps to Reproduce"
+      description: "详细描述要怎么操作才能再次触发这个 Bug。 / Describe the exact steps needed to reproduce this bug."
+      placeholder: |
+        示例：
+        1. 点击扩展图标打开「下载」页
+        2. 填入下载地址并点击「开始下载」
+        3. 切到「安全」页，观察到 ...
+        Example:
+        1. Open the popup and switch to the Download tab
+        2. Enter a URL and click Start
+        3. Switch to the Security tab and observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: "yml-4"
+    attributes:
+      label: "日志与附件 / Logs & Attachments"
+      description: "请提供弹窗「日志」页的内容、安全扫描结果，以及相关截图。若涉及下载问题，请说明是否同时装有 Xget Now / FetchV 等其他下载扩展。缺少关键信息可能导致 Issue 被直接关闭。 / Attach logs from the Logs tab, security scan results, and screenshots. Mention other download extensions (e.g. Xget Now, FetchV) if relevant."
+      placeholder: |
+        可直接把截图或日志文件拖拽到本文本框。
+        请勿上传真实恶意样本、360 Secret 或个人凭据。
+        Drag and drop screenshots or log files here.
+        Do not upload real malware samples, 360 secrets, or personal credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: "yml-remarks"
+    attributes:
+      label: "备注 / Remarks"
+      description: "其他需要补充的内容。 / Anything else you would like to add."
+    validations:
+      required: false

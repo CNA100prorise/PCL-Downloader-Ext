@@ -1,0 +1,48 @@
+name: Release
+
+permissions:
+  contents: write
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    name: Release ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check tag matches manifest version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          version = os.environ['TAG'].lstrip('v')
+          manifest = json.load(open('manifest.json', encoding='utf-8'))['version']
+          if version != manifest:
+              sys.exit(f'Tag {os.environ["TAG"]} does not match manifest version {manifest}')
+          print('Version OK:', version)
+          PY
+
+      - name: Build release package
+        run: python tools/package-release.py --version "${GITHUB_REF_NAME#v}" --out dist
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/*.zip \
+            --title "PCL 多线程下载器 $TAG" \
+            --generate-notes \
+            --verify-tag

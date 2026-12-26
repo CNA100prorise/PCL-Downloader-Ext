@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "PCL 多线程下载器",
+  "short_name": "PCL DL",
+  "version": "1.6.0",
+  "description": "参考 PCL CE 的 AdaptiveRangeDownloader 实现的多线程分段下载扩展：带下载、进度、日志、安全四个标签页和 1–64 线程滑块；安全页提供下载安全扫描三态、启动本地助手按钮，以及高级二级菜单（可配置判定阈值/失败策略、360 云查 V2、自定义安全服务规则）。",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "PCL 多线程下载器",
+    "default_popup": "downloader.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "alarms",
+    "downloads",
+    "notifications",
+    "offscreen",
+    "unlimitedStorage",
+    "storage",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAogLtljNqxnVpMmz333vbeS4pk0hka985HLueUsJinc9aHTstbMs4DrMLBz1rQlrA76xS+pYByaxDv0VVLVNmsXvqPDHukZo/QpAJzemqrann/fFNhaONGm9EsjXqMA71ra42exQJFhCZfpuRPrriXjvM0JU4K0kr0qmJOZwX+fGyl9OrjDrh5wrfPKAz16Y1/wImQeNfDTeqB03UNppD2USjHiG9VQU7k9JS/WMB3uQGz4ggvGPXduL1IuAT94vaUl3V/hC2PgHDOggoMlTk2GyJeQhbQVesBX+hV3PnS8Q4UXGmzW4N+7zjZDW7QuKkN7MGYpIjL7eehTgkC3HpDQIDAQAB"
+}
